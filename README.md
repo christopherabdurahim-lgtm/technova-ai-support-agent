@@ -4,6 +4,9 @@ An AI customer support agent for an online store. It answers customers from the 
 
 [![tests](https://github.com/christopherabdurahim-lgtm/technova-ai-support-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/christopherabdurahim-lgtm/technova-ai-support-agent/actions/workflows/tests.yml)
 
+**[Live demo](https://technova-support-agent.onrender.com)** · **[Case study](https://technova-support-agent.onrender.com/case-study)**
+(free hosting: the first visit after a quiet period can take up to a minute to wake the server)
+
 > TechNova is a fictional store. Its policies, orders and phone numbers are sample data.
 
 ## What it does
