@@ -153,6 +153,18 @@ def test_missing_credentials_is_friendly(env):
     assert r.status_code == 503 and "authentication" not in r.text
 
 
+def test_client_is_created_lazily(tmp_path, monkeypatch):
+    def broken_client():
+        raise RuntimeError("no credentials")
+
+    monkeypatch.setattr(anthropic, "Anthropic", broken_client)
+    app = create_app(Settings(data_dir=copy_data(tmp_path), telegram_bot_token=""))
+    client = TestClient(app)
+    assert client.get("/health").status_code == 200  # starts without a working client
+    r = client.post("/api/chat", json={"message": "hi"})
+    assert r.status_code == 503 and "technical problem" in r.json()["detail"]
+
+
 def test_reset_starts_new_history(env):
     sid = "resetsess1"
     chat(env, "a", session_id=sid)

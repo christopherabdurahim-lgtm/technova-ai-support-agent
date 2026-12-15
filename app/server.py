@@ -6,6 +6,7 @@ Run locally:  uvicorn app.server:app --env-file .env --reload
 import hmac
 import html
 import logging
+import os
 import re
 import uuid
 from collections.abc import Callable
@@ -79,13 +80,23 @@ def create_app(settings: Settings | None = None, client: anthropic.Anthropic | N
     tools = ToolExecutor(OrderStore(data / "orders.json"), TicketStore(data / "tickets.jsonl"), retriever)
     logger = ConversationLogger(data / "logs" / "conversations.jsonl")
     notifier = N8nNotifier(settings.n8n_webhook_url, settings.n8n_webhook_secret) if settings.n8n_webhook_url else None
-    client = client or anthropic.Anthropic()
     rate_limiter = RateLimiter(settings.rate_limit_messages, settings.rate_limit_window_seconds)
     budget = DailyBudget(settings.daily_message_limit)
+    if client is None and not os.environ.get("ANTHROPIC_API_KEY"):
+        log.warning("ANTHROPIC_API_KEY is not set: the chat will answer with the 'technical problem' message")
+
+    # The Claude client is created on the first chat message, not at startup, so the server
+    # always starts (and passes the host's health check) even when credentials are missing.
+    clients: list[anthropic.Anthropic] = [client] if client else []
+
+    def get_client() -> anthropic.Anthropic:
+        if not clients:
+            clients.append(anthropic.Anthropic())
+        return clients[0]
 
     def make_agent(key: str) -> SupportAgent:
         return SupportAgent(
-            retriever=retriever, tools=tools, logger=logger, on_answer=notifier, client=client,
+            retriever=retriever, tools=tools, logger=logger, on_answer=notifier, client=get_client(),
             effort=settings.effort, session_id=key, channel="telegram" if key.startswith("tg-") else "web",
         )
 
@@ -95,7 +106,11 @@ def create_app(settings: Settings | None = None, client: anthropic.Anthropic | N
         message = message.strip()[: settings.max_message_chars]
         if not rate_limiter.allow(client_key):
             raise ChatError(429, t("rate_limit", lang))
-        session = sessions.get(key)
+        try:
+            session = sessions.get(key)
+        except Exception as e:  # e.g. the Claude client can't be created
+            log.exception("Could not start a conversation (is ANTHROPIC_API_KEY set?)")
+            raise ChatError(503, t("busy", lang)) from e
         with session.lock:  # messages of one conversation are handled in order
             if session.messages >= settings.max_messages_per_session:
                 raise ChatError(429, t("session_limit", lang))
