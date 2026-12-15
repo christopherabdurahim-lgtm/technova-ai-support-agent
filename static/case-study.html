@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: AI customer support agent for an online store</title>
+<meta name="description" content="An AI support agent that answers from the store's own documents, looks up orders and hands real problems to humans. Claude, n8n, FastAPI, Telegram.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #ffffff; --soft: #f5f6f8; --ink: #1c2230; --muted: #5d6578; --line: #e3e6ec;
+    --brand: #2f5bea; --brand-soft: #e9eefd; --ok: #1f8a4c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151c; --soft: #1a1e27; --ink: #e8ebf1; --muted: #98a0b3; --line: #2b3140; --brand: #6d8cff; --brand-soft: #1f2740; --ok: #4cc27f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header.hero { padding: 64px 0 40px; border-bottom: 1px solid var(--line); }
+  .tag { display: inline-block; font-size: 13px; color: var(--brand); background: var(--brand-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 14px; }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .flow { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .node { flex: 1 1 140px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .node b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .node.core { border-color: var(--brand); background: var(--brand-soft); }
+  .arrow { align-self: center; color: var(--muted); font-size: 20px; }
+  ul.check { list-style: none; padding: 0; margin: 0; }
+  ul.check li { padding-left: 26px; position: relative; margin-bottom: 8px; }
+  ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .chat-sample { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+  .b { padding: 8px 12px; border-radius: 12px; max-width: 85%; font-size: 15px; }
+  .b.u { align-self: flex-end; background: var(--brand); color: #fff; }
+  .b.a { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); }
+  .b.n { align-self: center; font-size: 12px; color: var(--muted); }
+  footer { padding: 40px 0 60px; }
+  .note { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Case study · Demo project</span>
+    <h1>An AI support agent that answers customers 24/7 and knows when to call a human</h1>
+    <p class="lead">Built for an online electronics store: it answers questions from the store's own documents, checks order status securely, and turns complaints into tickets for the team. It runs on a website chat and Telegram.</p>
+    <div class="cta">
+      <a class="btn primary" href="/">Try the live demo</a>
+      <a class="btn ghost" href="#contact">Get one for your store</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>The problem</h2>
+    <p>Small online stores receive the same questions every day: <em>How long is delivery? Can I return this? Where is my order?</em> Answering them by hand is slow, and customers write in the evenings and on weekends, when nobody is working.</p>
+    <p>Generic chatbots don't solve this: they either follow rigid scripts or confidently invent prices and policies.</p>
+  </section>
+
+  <section>
+    <h2>The solution</h2>
+    <div class="grid">
+      <div class="card"><h3>Answers from your documents</h3><p>Shipping, returns, payment and warranty questions are answered only from the store's own knowledge base. If the answer isn't there, the bot says so.</p></div>
+      <div class="card"><h3>Secure order lookup</h3><p>The customer gives an order number and the last 4 digits of their phone. Wrong details get the same reply as a missing order, so nobody can probe other people's orders.</p></div>
+      <div class="card"><h3>Human handoff</h3><p>Complaints, angry customers and unknown questions become a ticket. Operators get a Telegram alert with the conversation summary.</p></div>
+      <div class="card"><h3>Everything logged</h3><p>Every question and answer goes to Google Sheets through n8n, so the owner can see what customers ask and improve the knowledge base.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="flow" role="img" aria-label="Customer message goes through the website chat or Telegram to the AI agent, which uses the knowledge base, order lookup and handoff tickets, then logs to n8n and Google Sheets">
+      <div class="node"><b>Customer</b>Website chat or Telegram</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node core"><b>AI agent</b>Claude + FastAPI: finds relevant docs, decides which tool to use</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>Tools</b>Knowledge base · Order status · Handoff ticket</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>n8n</b>Google Sheets log · Operator alert</div>
+    </div>
+
+    <h3 style="margin-top:28px">Example conversation</h3>
+    <div class="chat-sample" aria-label="Example conversation">
+      <div class="b u">Where is my order TN-1002?</div>
+      <div class="b a">I can check that. Please send the last 4 digits of the phone number on the order.</div>
+      <div class="b u">0011</div>
+      <div class="b a">Your order (Laptop Pro 14, Mouse M1) has been shipped and should arrive on December 17. Tracking number: UZP-55102.</div>
+      <div class="b n">Illustrative example from the demo store's data</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built to be safe in front of real customers</h2>
+    <ul class="check">
+      <li>No made-up answers: the bot only uses the store's documents and order data</li>
+      <li>Customers see only their own orders, and the phone number on file never reaches the AI model</li>
+      <li>If the model can't complete a request, the conversation goes to a human automatically</li>
+      <li>Safe to leave public: per-visitor rate limits, a daily message budget and capped answer length keep API costs predictable</li>
+      <li>A verified Telegram webhook, so nobody can impersonate Telegram and spoof messages</li>
+      <li>Answers in the customer's language: Uzbek, Russian or English</li>
+      <li>60+ automated tests covering the agent, tools, limits, server and Telegram flow, run on every push</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tech stack</h2>
+    <div class="stack">
+      <span>Claude API (Anthropic)</span><span>Python</span><span>FastAPI</span><span>BM25 retrieval</span><span>n8n</span><span>Google Sheets</span><span>Telegram Bot API</span><span>Docker</span><span>Render</span><span>pytest</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>What a store gets</h2>
+    <ul class="check">
+      <li>Website chat widget (embedded with one line) and/or a Telegram bot</li>
+      <li>Knowledge base filled with your FAQ, policies and product information</li>
+      <li>Order lookup connected to your platform (Shopify, WooCommerce or custom API)</li>
+      <li>n8n workflow for logging and operator alerts</li>
+      <li>Full source code, deployment and a setup guide</li>
+    </ul>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Want this for your store?</h2>
+    <p>{{CONTACT}} Tell me your store platform and where you'd like the bot: website, Telegram or both.</p>
+    <p class="note">TechNova is a fictional store used for this demo. Its orders, prices and phone numbers are sample data.</p>
+  </div>
+</footer>
+</body>
+</html>

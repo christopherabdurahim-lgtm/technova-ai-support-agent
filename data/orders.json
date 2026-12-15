@@ -1,0 +1,40 @@
+[
+  {
+    "order_id": "TN-1001",
+    "phone": "+998901234567",
+    "status": "delivered",
+    "items": ["Wireless Earbuds X2"],
+    "total_uzs": 450000,
+    "created": "2026-12-01",
+    "delivered": "2026-12-03",
+    "tracking": "UZP-55001"
+  },
+  {
+    "order_id": "TN-1002",
+    "phone": "+998935550011",
+    "status": "shipped",
+    "items": ["Laptop Pro 14", "Mouse M1"],
+    "total_uzs": 12800000,
+    "created": "2026-12-12",
+    "estimated_delivery": "2026-12-17",
+    "tracking": "UZP-55102"
+  },
+  {
+    "order_id": "TN-1003",
+    "phone": "+998977770022",
+    "status": "processing",
+    "items": ["Smartphone A55"],
+    "total_uzs": 4200000,
+    "created": "2026-12-14",
+    "estimated_delivery": "2026-12-16"
+  },
+  {
+    "order_id": "TN-1004",
+    "phone": "+998911112233",
+    "status": "cancelled",
+    "items": ["Tablet Tab 11"],
+    "total_uzs": 3100000,
+    "created": "2026-12-05",
+    "cancel_reason": "Cancelled by the customer; refunded on 2026-12-08"
+  }
+]

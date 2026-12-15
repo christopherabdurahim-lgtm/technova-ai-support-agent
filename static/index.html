@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechNova · AI customer support demo</title>
+<meta name="description" content="Live demo of an AI customer support agent for an online store: answers from the store's documents, secure order lookup, human handoff.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #1c2230; --muted: #626a7d; --line: #e3e6ec;
+    --brand: #2f5bea; --brand-ink: #ffffff; --brand-soft: #e9eefd; --bot: #eef1f6;
+    --warn: #fff4e0; --warn-ink: #8a5a00; --ok: #1f8a4c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --panel: #1a1e27; --ink: #e8ebf1; --muted: #9aa2b5; --line: #2b3140;
+      --brand: #5b7cff; --brand-soft: #1f2740; --bot: #252a36; --warn: #3a2e14; --warn-ink: #f3c56b; --ok: #4cc27f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
+  a { color: var(--brand); }
+  button { font: inherit; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .brand img { width: 26px; height: 26px; }
+  .brand small { font-weight: 400; color: var(--muted); }
+  .topbar nav { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 14px; }
+  .langs { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .langs button { background: none; border: 0; padding: 4px 9px; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .langs button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 380px) minmax(320px, 480px); justify-content: center; gap: 24px; padding: 24px; }
+  .guide { overflow-y: auto; }
+  .guide h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
+  .guide p { margin: 0 0 14px; color: var(--muted); }
+  .guide h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 8px; }
+  .tries { display: flex; flex-direction: column; gap: 6px; }
+  .tries button { text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  .tries button:hover { border-color: var(--brand); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  ul.feat { margin: 0; padding: 0; list-style: none; }
+  ul.feat li { padding-left: 22px; position: relative; margin-bottom: 6px; color: var(--muted); }
+  ul.feat li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  .privacy { font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+  .chat { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(20, 30, 60, .06); }
+  .chat header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+  .chat header .dot { width: 9px; height: 9px; border-radius: 50%; background: #22a35a; flex: none; }
+  .chat header b { display: block; font-size: 15px; }
+  .chat header span { font-size: 12px; color: var(--muted); }
+  .chat header button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 12px; }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 9px 12px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bot { background: var(--bot); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .me { background: var(--brand); color: var(--brand-ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .note { align-self: center; font-size: 12px; color: var(--warn-ink); background: var(--warn); padding: 4px 10px; border-radius: 10px; }
+  .typing { color: var(--muted); }
+  .typing i { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; background: var(--panel); color: var(--ink); max-height: 120px; }
+  textarea:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  form button { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 10px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+  form button:disabled { opacity: .5; cursor: default; }
+
+  @media (max-width: 860px) {
+    body { height: auto; min-height: 100%; }
+    .layout { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
+    .chat { height: 78vh; order: -1; }
+    .topbar .brand small { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="/favicon.svg" alt=""> TechNova <small data-i18n="tagline"></small></div>
+  <nav>
+    <a href="/case-study" data-i18n="howBuilt"></a>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="uz">UZ</button>
+    </div>
+  </nav>
+</div>
+
+<div class="layout">
+  <aside class="guide">
+    <h1 data-i18n="guideTitle"></h1>
+    <p data-i18n="guideIntro"></p>
+
+    <h2 data-i18n="tryTitle"></h2>
+    <div class="tries" id="tries"></div>
+
+    <h2 data-i18n="ordersTitle"></h2>
+    <table>
+      <thead><tr><th data-i18n="colOrder"></th><th data-i18n="colPhone"></th><th data-i18n="colStatus"></th></tr></thead>
+      <tbody>
+        <tr><td><code>TN-1001</code></td><td><code>4567</code></td><td data-i18n="stDelivered"></td></tr>
+        <tr><td><code>TN-1002</code></td><td><code>0011</code></td><td data-i18n="stShipped"></td></tr>
+        <tr><td><code>TN-1003</code></td><td><code>0022</code></td><td data-i18n="stProcessing"></td></tr>
+        <tr><td><code>TN-1004</code></td><td><code>2233</code></td><td data-i18n="stCancelled"></td></tr>
+      </tbody>
+    </table>
+
+    <h2 data-i18n="watchTitle"></h2>
+    <ul class="feat">
+      <li data-i18n="watch1"></li>
+      <li data-i18n="watch2"></li>
+      <li data-i18n="watch3"></li>
+    </ul>
+    <p class="privacy" data-i18n="privacy"></p>
+  </aside>
+
+  <main class="chat">
+    <header>
+      <span class="dot" aria-hidden="true"></span>
+      <div><b data-i18n="chatTitle"></b><span data-i18n="chatSub"></span></div>
+      <button id="reset" type="button" data-i18n="newChat"></button>
+    </header>
+    <div id="log" aria-live="polite"></div>
+    <form id="form">
+      <textarea id="input" rows="1" maxlength="1000" data-i18n-placeholder="placeholder" data-i18n-aria="placeholder"></textarea>
+      <button id="send" type="submit" data-i18n="send"></button>
+    </form>
+  </main>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    tagline: "AI customer support · live demo",
+    howBuilt: "How it's built",
+    guideTitle: "An AI support agent for an online store",
+    guideIntro: "TechNova is a fictional electronics store. The assistant answers from the store's own documents, looks up orders securely and hands real problems to a human. Ask in English, Russian or Uzbek.",
+    tryTitle: "Try asking",
+    tries: ["How much does delivery to Samarkand cost?", "Can I return opened earphones?", "Where is my order TN-1002?", "The laptop I got is broken, I want a refund!", "Is the store open on public holidays?"],
+    ordersTitle: "Sample orders",
+    colOrder: "Order", colPhone: "Phone ends", colStatus: "Status",
+    stDelivered: "Delivered", stShipped: "Shipped", stProcessing: "Processing", stCancelled: "Cancelled",
+    watchTitle: "What to look for",
+    watch1: "Answers come only from the store's documents, so prices and policies are never invented.",
+    watch2: "Order details are shown only with the right phone digits.",
+    watch3: "Complaints and unknown questions become a ticket for the team.",
+    privacy: "Demo only: messages are logged to improve the demo. Please don't enter real personal data.",
+    chatTitle: "TechNova assistant", chatSub: "Usually replies in a few seconds", newChat: "New chat",
+    placeholder: "Type your question...", send: "Send",
+    greeting: "Hi! I'm the TechNova assistant. Ask me about delivery, payment, returns or your order.\n\nDemo tip: try order TN-1002, phone ending 0011.",
+    handoff: "Handed to an operator · {id}",
+    error: "Sorry, something went wrong. Please try again.",
+    offline: "No connection. Please try again.",
+  },
+  ru: {
+    tagline: "ИИ-поддержка клиентов · живое демо",
+    howBuilt: "Как это сделано",
+    guideTitle: "ИИ-агент поддержки для интернет-магазина",
+    guideIntro: "TechNova — вымышленный магазин электроники. Ассистент отвечает по документам магазина, безопасно проверяет заказы и передаёт сложные вопросы человеку. Пишите на русском, английском или узбекском.",
+    tryTitle: "Спросите",
+    tries: ["Сколько стоит доставка в Самарканд?", "Можно вернуть вскрытые наушники?", "Где мой заказ TN-1002?", "Ноутбук пришёл сломанный, хочу вернуть деньги!", "Магазин работает в праздники?"],
+    ordersTitle: "Тестовые заказы",
+    colOrder: "Заказ", colPhone: "Телефон, конец", colStatus: "Статус",
+    stDelivered: "Доставлен", stShipped: "В пути", stProcessing: "Собирается", stCancelled: "Отменён",
+    watchTitle: "На что обратить внимание",
+    watch1: "Ответы берутся только из документов магазина: цены и правила не выдумываются.",
+    watch2: "Данные заказа видны только при верных цифрах телефона.",
+    watch3: "Жалобы и неизвестные вопросы превращаются в заявку для команды.",
+    privacy: "Только демо: сообщения сохраняются для улучшения демо. Не вводите реальные личные данные.",
+    chatTitle: "Ассистент TechNova", chatSub: "Обычно отвечает за несколько секунд", newChat: "Новый чат",
+    placeholder: "Напишите вопрос...", send: "Отправить",
+    greeting: "Здравствуйте! Я ассистент TechNova. Спросите о доставке, оплате, возврате или заказе.\n\nПодсказка: попробуйте заказ TN-1002, телефон заканчивается на 0011.",
+    handoff: "Передано оператору · {id}",
+    error: "Извините, что-то пошло не так. Попробуйте ещё раз.",
+    offline: "Нет соединения. Попробуйте ещё раз.",
+  },
+  uz: {
+    tagline: "AI mijozlarni qo'llab-quvvatlash · jonli demo",
+    howBuilt: "Qanday qurilgan",
+    guideTitle: "Onlayn do'kon uchun AI yordamchi",
+    guideIntro: "TechNova — to'qima elektronika do'koni. Yordamchi do'kon hujjatlari asosida javob beradi, buyurtmalarni xavfsiz tekshiradi va murakkab savollarni odamga uzatadi. O'zbek, rus yoki ingliz tilida yozing.",
+    tryTitle: "So'rab ko'ring",
+    tries: ["Samarqandga yetkazib berish qancha turadi?", "Ochilgan quloqchinni qaytarsa bo'ladimi?", "TN-1002 buyurtmam qayerda?", "Noutbuk singan keldi, pulimni qaytaring!", "Do'kon bayram kunlari ishlaydimi?"],
+    ordersTitle: "Namuna buyurtmalar",
+    colOrder: "Buyurtma", colPhone: "Telefon oxiri", colStatus: "Holat",
+    stDelivered: "Yetkazildi", stShipped: "Yo'lda", stProcessing: "Tayyorlanmoqda", stCancelled: "Bekor qilingan",
+    watchTitle: "Nimaga e'tibor bering",
+    watch1: "Javoblar faqat do'kon hujjatlaridan olinadi: narx va qoidalar to'qib chiqarilmaydi.",
+    watch2: "Buyurtma ma'lumoti faqat to'g'ri telefon raqamlari bilan ko'rsatiladi.",
+    watch3: "Shikoyat va noma'lum savollar jamoa uchun ticketga aylanadi.",
+    privacy: "Faqat demo: xabarlar demoni yaxshilash uchun saqlanadi. Haqiqiy shaxsiy ma'lumot kiritmang.",
+    chatTitle: "TechNova yordamchisi", chatSub: "Odatda bir necha soniyada javob beradi", newChat: "Yangi suhbat",
+    placeholder: "Savolingizni yozing...", send: "Yuborish",
+    greeting: "Assalomu alaykum! Men TechNova yordamchisiman. Yetkazib berish, to'lov, qaytarish yoki buyurtmangiz haqida so'rang.\n\nMaslahat: TN-1002 buyurtmasini sinab ko'ring, telefon oxiri 0011.",
+    handoff: "Operatorga uzatildi · {id}",
+    error: "Kechirasiz, xatolik yuz berdi. Qayta urinib ko'ring.",
+    offline: "Aloqa yo'q. Qayta urinib ko'ring.",
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), form = $("form"), input = $("input"), send = $("send"), tries = $("tries");
+const SESSION_KEY = "technova_session", LANG_KEY = "technova_lang";
+const newId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Date.now().toString(16) + Math.random().toString(16).slice(2));
+let sessionId = sessionStorage.getItem(SESSION_KEY) || newId();
+sessionStorage.setItem(SESSION_KEY, sessionId);
+let lang = localStorage.getItem(LANG_KEY) || (navigator.language || "en").slice(0, 2);
+if (!I18N[lang]) lang = "en";
+let busy = false;
+const T = () => I18N[lang];
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T()[el.dataset.i18n]; });
+  input.placeholder = T().placeholder;
+  input.setAttribute("aria-label", T().placeholder);
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  tries.replaceChildren(...T().tries.map((q) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = q;
+    b.addEventListener("click", () => ask(q));
+    return b;
+  }));
+}
+
+function add(text, cls) {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.textContent = text; // textContent: never render model output as HTML
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+
+function greet() { log.replaceChildren(); add(T().greeting, "msg bot"); }
+
+async function ask(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true;
+  send.disabled = true;
+  add(text, "msg me");
+  input.value = "";
+  const typing = add("", "msg bot typing");
+  typing.innerHTML = "<i></i><i></i><i></i>";
+  typing.setAttribute("aria-label", "…");
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, session_id: sessionId, lang }),
+    });
+    const data = await res.json().catch(() => ({}));
+    typing.remove();
+    if (!res.ok) {
+      add(typeof data.detail === "string" ? data.detail : T().error, "msg bot");
+      return;
+    }
+    sessionId = data.session_id;
+    sessionStorage.setItem(SESSION_KEY, sessionId);
+    add(data.answer, "msg bot");
+    if (data.handoff && data.ticket_id) add(T().handoff.replace("{id}", data.ticket_id), "note");
+  } catch {
+    typing.remove();
+    add(T().offline, "msg bot");
+  } finally {
+    busy = false;
+    send.disabled = false;
+    input.focus({ preventScroll: true });
+  }
+}
+
+form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+});
+$("reset").addEventListener("click", () => {
+  fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sessionId }) }).catch(() => {});
+  sessionId = newId();
+  sessionStorage.setItem(SESSION_KEY, sessionId);
+  greet();
+});
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  localStorage.setItem(LANG_KEY, lang);
+  applyLang();
+  if (log.children.length <= 1) greet(); // re-greet only if the conversation hasn't started
+}));
+
+applyLang();
+greet();
+</script>
+</body>
+</html>

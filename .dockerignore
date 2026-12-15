@@ -1,0 +1,11 @@
+.venv
+__pycache__
+.pytest_cache
+.github
+.claude
+tests
+docs
+n8n
+.env
+data/tickets.jsonl
+data/logs

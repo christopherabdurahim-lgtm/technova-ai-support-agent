@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: technova-support-agent
+    runtime: docker
+    plan: free          # free sleeps after 15 min idle (~1 min cold start); "starter" stays awake
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false     # entered in the Render dashboard, never in the repo
+      - key: AGENT_EFFORT
+        value: low
+      - key: DAILY_MESSAGE_LIMIT
+        value: "100"   # ~$2/day worst case at ~$0.02 per message
+      - key: RATE_LIMIT_MESSAGES
+        value: "20"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "600"
+      - key: FIVERR_URL
+        sync: false
+      - key: UPWORK_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: N8N_WEBHOOK_URL
+        sync: false
+      - key: N8N_WEBHOOK_SECRET
+        sync: false
