@@ -70,9 +70,20 @@ export function ProductCard({ product: p, index = 0, priority = false }: { produ
           </button>
         </div>
 
-        {/* Hover detail panel */}
-        <div className="absolute inset-x-0 bottom-0 translate-y-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-4 pt-14 transition-transform duration-700 ease-[var(--ease-luxe)] md:translate-y-full md:group-hover:translate-y-0 md:group-focus-within:translate-y-0">
-          <p className="mb-3 hidden text-[11px] leading-relaxed text-ivory/70 md:block">{[...p.notes.top.slice(0, 2), ...p.notes.heart.slice(0, 1), ...p.notes.base.slice(0, 2)].join(" · ")}</p>
+        {/* Touch screens: compact quick-add so the bottle stays visible; sizes are chosen on the product page */}
+        <button
+          onClick={() => { add(p.id, ml); toast(t.product.added); }}
+          disabled={variant.stock === 0}
+          aria-label={`${variant.stock === 0 ? t.product.outOfStock : t.product.addToBag} · ${variant.ml} ${t.common.ml}`}
+          className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-gold text-ink shadow-lg transition-opacity disabled:opacity-40 md:hidden"
+          data-testid="quick-add-mobile"
+        >
+          <IconBag width={17} height={17} />
+        </button>
+
+        {/* Hover detail panel (desktop) */}
+        <div className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-gradient-to-t from-ink via-ink/85 to-transparent p-4 pt-14 transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:translate-y-0 group-focus-within:translate-y-0 md:block">
+          <p className="mb-3 text-[11px] leading-relaxed text-ivory/70">{[...p.notes.top.slice(0, 2), ...p.notes.heart.slice(0, 1), ...p.notes.base.slice(0, 2)].join(" · ")}</p>
           <div className="mb-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.product.volume}>
             {p.variants.map((v) => (
               <button key={v.ml} role="radio" aria-checked={v.ml === ml} onClick={() => setMl(v.ml)} className={cn("border px-2 py-1 text-[10px] tracking-wider transition-colors", v.ml === ml ? "border-gold text-gold" : "border-ivory/20 text-ivory/60 hover:border-ivory/50")}>

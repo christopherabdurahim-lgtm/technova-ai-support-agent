@@ -173,7 +173,7 @@ export function Checkout({ methods, stores }: { methods: Record<PaymentMethod, b
       <aside className="lg:sticky lg:top-28 lg:self-start">
         <div className="border border-gold/20 bg-coal/80 p-6 md:p-8">
           <h2 className="font-display mb-6 text-3xl">{t.checkout.summary}</h2>
-          <ul className="max-h-80 space-y-4 overflow-y-auto pr-1" data-lenis-prevent>
+          <ul className="max-h-80 space-y-4 overflow-y-auto pt-2 pr-1" data-lenis-prevent>
             {lines.map(({ line, product, brand, unit }) => (
               <li key={line.key} className="flex items-center gap-4">
                 <div className="product-stage relative h-16 w-13 shrink-0" style={{ ["--tint" as string]: product?.bottle.liquid ?? "#c8a86b" }}>
