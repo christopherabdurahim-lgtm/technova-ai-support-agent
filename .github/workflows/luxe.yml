@@ -1,10 +1,6 @@
 name: luxe
 
 on:
-  push:
-    paths:
-      - "luxe/**"
-      - ".github/workflows/luxe.yml"
   pull_request:
     paths:
       - "luxe/**"
