@@ -74,7 +74,9 @@ export const useStore = create((set, get) => ({
       discovered = [...discovered, id]
       justDiscovered = id
     }
-    set({ focused: id, hovered: null, discovered, justDiscovered, autoplay: false, request: { kind: 'product', id, nonce: Math.random() } })
+    // travelling is set here, not only when the camera rig starts its flight, so the product panel
+    // waits for the camera to arrive instead of opening on the click
+    set({ focused: id, hovered: null, discovered, justDiscovered, autoplay: false, travelling: true, request: { kind: 'product', id, nonce: Math.random() } })
     persist()
   },
   clearJustDiscovered: () => set({ justDiscovered: null }),
