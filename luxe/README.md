@@ -30,7 +30,7 @@ Roles: `customer` < `manager` (orders, inventory, inquiries, reviews) < `admin` 
 | `npm run dev` | dev server |
 | `npm run build && npm start` | production build / server |
 | `npm run lint` | strict TypeScript check |
-| `node scripts/e2e.mjs [baseUrl]` | 20-step Playwright smoke test of every flow (storefront, checkout, tracking, finder, reviews, admin CRUD, payment-callback rejection) |
+| `npm run e2e -- [baseUrl]` | 20-step Playwright smoke test of every flow (storefront, checkout, tracking, finder, reviews, admin CRUD, payment-callback rejection) |
 | `npm run render:bottles [filter]` | re-renders product images from the 3D bottle parameters, via the dev-only `/render` route (needs the dev server running) |
 
 ## Data: file mode vs Supabase

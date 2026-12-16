@@ -1,0 +1,66 @@
+name: luxe
+
+on:
+  push:
+    paths:
+      - "luxe/**"
+      - ".github/workflows/luxe.yml"
+  pull_request:
+    paths:
+      - "luxe/**"
+      - ".github/workflows/luxe.yml"
+
+concurrency:
+  group: luxe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: luxe
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: luxe/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start production server
+        env:
+          # Throwaway values for this CI run only; the server uses local file storage.
+          SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
+          ADMIN_EMAIL: admin@luxe.local
+          ADMIN_PASSWORD: luxe-admin-demo
+        run: |
+          nohup npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3000/ && exit 0
+            sleep 1
+          done
+          echo "Server did not start" && cat server.log && exit 1
+
+      - name: End-to-end tests
+        run: npm run e2e -- http://localhost:3000
+
+      - name: Server log
+        if: failure()
+        run: cat server.log || true
