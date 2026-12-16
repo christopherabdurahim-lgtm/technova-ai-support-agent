@@ -1,0 +1,27 @@
+name: lunea
+
+on:
+  push:
+    paths:
+      - "lunea/**"
+      - ".github/workflows/lunea.yml"
+  pull_request:
+    paths:
+      - "lunea/**"
+      - ".github/workflows/lunea.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lunea
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: lunea/package-lock.json
+      - run: npm ci
+      - run: npm run build
