@@ -105,13 +105,13 @@ export function DesignSection() {
 
             {/* 0 — FORM MEETS FURY */}
             <div className="relative flex h-full shrink-0 flex-col justify-center overflow-hidden" style={{ width: `${W[0]}vw` }}>
-              <p className="mono-label absolute left-5 top-28 text-blood md:left-10">03 — Design philosophy</p>
+              <p className="mono-label absolute left-5 top-24 text-blood md:left-10 md:top-28">03 — Design philosophy</p>
               <div className="font-display uppercase leading-[0.8]">
                 <div data-fury-row="0" className="whitespace-nowrap text-[30vw] md:text-[24vw]">FORM</div>
                 <div data-fury-row="1" className="whitespace-nowrap pl-[18vw] font-serif text-[16vw] normal-case italic leading-[0.9] text-crimson md:text-[12vw]">meets</div>
                 <div data-fury-row="2" className="whitespace-nowrap pl-[30vw] text-[30vw] md:text-[24vw]">FURY.</div>
               </div>
-              <p data-fury-copy className="absolute bottom-[8vh] right-5 max-w-xs text-sm leading-relaxed text-noir/70 md:right-24">
+              <p data-fury-copy className="absolute right-5 top-28 max-w-[15rem] md:top-32 md:max-w-xs text-sm leading-relaxed text-noir/70 md:right-24">
                 The Spectre was sculpted around a single idea: tension. Every line is pulled tight between the ground and the air.
               </p>
             </div>
