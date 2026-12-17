@@ -1,0 +1,56 @@
+name: noire
+
+on:
+  push:
+    paths:
+      - "noire/**"
+      - ".github/workflows/noire.yml"
+  pull_request:
+    paths:
+      - "noire/**"
+      - ".github/workflows/noire.yml"
+
+jobs:
+  build-and-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: noire
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: noire
+          POSTGRES_PASSWORD: noire
+          POSTGRES_DB: noire
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U noire" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://noire:noire@localhost:5432/noire
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      ADMIN_EMAIL: admin@noire.store
+      ADMIN_PASSWORD: ci-admin-Passw0rd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: noire/package-lock.json
+      - run: npm ci
+      - run: npm run db:setup
+      - run: npm run build
+      # after the build, which generates next-env.d.ts and route types
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Start server
+        run: |
+          npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:3000 && exit 0; sleep 1; done
+          echo "server did not start"; cat server.log; exit 1
+      - run: npm run test:e2e
+      - if: failure()
+        run: tail -200 server.log

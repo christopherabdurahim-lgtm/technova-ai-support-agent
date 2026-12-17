@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * NOIRÉ design tokens.
+ * Brand colours are overridden at runtime from Admin → Settings (see
+ * app/layout.tsx, which writes --brand-* on <html>).
+ * ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --brand-bg: #07060a;
+  --brand-fg: #f3efe9;
+  --brand-primary: #9b5cff;
+  --brand-accent: #ff6a2b;
+}
+
+@theme inline {
+  --color-ink: var(--brand-bg);
+  --color-bone: var(--brand-fg);
+  --color-primary: var(--brand-primary);
+  --color-accent: var(--brand-accent);
+  --color-smoke: color-mix(in oklab, var(--brand-fg) 62%, transparent);
+  --color-mist: color-mix(in oklab, var(--brand-fg) 40%, transparent);
+  --color-line: color-mix(in oklab, var(--brand-fg) 11%, transparent);
+  --color-panel: color-mix(in oklab, var(--brand-fg) 4%, var(--brand-bg));
+  --color-panel-2: color-mix(in oklab, var(--brand-fg) 7%, var(--brand-bg));
+
+  --font-display: var(--font-bodoni), "Didot", "Bodoni 72", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    background: var(--brand-bg);
+    color: var(--brand-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: color-mix(in oklab, var(--brand-primary) 60%, transparent) transparent;
+  }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--brand-primary); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  button, [role="button"], a, label, summary { cursor: pointer; }
+  input, select, textarea { font: inherit; }
+  img { user-select: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
+  }
+}
+
+@layer components {
+  .container-x { width: 100%; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3.5rem); max-width: 1680px; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-smoke);
+  }
+  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.9; }
+  .glass {
+    background: color-mix(in oklab, var(--brand-fg) 5%, transparent);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid color-mix(in oklab, var(--brand-fg) 10%, transparent);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--brand-bg) 78%, transparent);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid color-mix(in oklab, var(--brand-fg) 10%, transparent);
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, var(--brand-fg) 10%, var(--brand-primary) 55%, var(--brand-accent) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-primary { box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand-primary) 50%, transparent), 0 10px 50px -10px color-mix(in oklab, var(--brand-primary) 70%, transparent); }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 3.25rem;
+    padding-inline: 1.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background-color 0.35s var(--ease-out-expo), color 0.35s, border-color 0.35s, opacity 0.2s, transform 0.35s var(--ease-out-expo);
+    overflow: hidden;
+    isolation: isolate;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--brand-fg); color: var(--brand-bg); }
+  .btn-primary::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(110deg, var(--brand-primary), var(--brand-accent));
+    transform: translateY(101%); transition: transform 0.55s var(--ease-out-expo);
+  }
+  .btn-primary:not(:disabled):hover { color: #fff; }
+  .btn-primary:not(:disabled):hover::before { transform: translateY(0); }
+  .btn-ghost { border: 1px solid var(--color-line); color: var(--brand-fg); }
+  .btn-ghost:not(:disabled):hover { border-color: var(--brand-fg); background: color-mix(in oklab, var(--brand-fg) 6%, transparent); }
+  .btn-accent { background: var(--brand-accent); color: #0b0605; }
+  .btn-accent:not(:disabled):hover { filter: brightness(1.1); }
+  .btn-sm { height: 2.5rem; padding-inline: 1.15rem; font-size: 0.7rem; }
+
+  .field {
+    width: 100%;
+    height: 3.1rem;
+    border-radius: 0.85rem;
+    padding-inline: 1rem;
+    background: color-mix(in oklab, var(--brand-fg) 4%, transparent);
+    border: 1px solid var(--color-line);
+    color: var(--brand-fg);
+    font-size: 0.95rem;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  textarea.field { height: auto; padding-block: 0.85rem; min-height: 7rem; resize: vertical; }
+  select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.5rem; }
+  select.field option { background: var(--brand-bg); }
+  .field::placeholder { color: var(--color-mist); }
+  .field:focus { outline: none; border-color: var(--brand-primary); background: color-mix(in oklab, var(--brand-primary) 7%, transparent); }
+  .field[aria-invalid="true"] { border-color: #ff5a6a; }
+  .label { display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-smoke); margin-bottom: 0.5rem; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.45rem; height: 2.2rem; padding-inline: 0.95rem;
+    border-radius: 999px; border: 1px solid var(--color-line); font-size: 0.78rem; transition: all 0.25s;
+  }
+  .chip:hover { border-color: color-mix(in oklab, var(--brand-fg) 40%, transparent); }
+  .chip[aria-pressed="true"], .chip[data-active="true"] { background: var(--brand-fg); color: var(--brand-bg); border-color: var(--brand-fg); }
+
+  .grain::after {
+    content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 60; opacity: 0.045;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 1.2s steps(6) infinite;
+  }
+  .hide-scrollbar { scrollbar-width: none; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+  .link-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s var(--ease-out-expo); }
+  .link-underline:hover, .link-underline[aria-current="page"] { background-size: 100% 1px; }
+
+  .marquee-track { animation: marquee var(--marquee-duration, 38s) linear infinite; }
+  .skeleton { background: linear-gradient(90deg, var(--color-panel) 0%, var(--color-panel-2) 50%, var(--color-panel) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+
+  /* Admin data tables */
+  .table { width: 100%; font-size: 0.86rem; border-collapse: separate; border-spacing: 0; }
+  .table th { text-align: left; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-mist); padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+  .table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .table tbody tr { transition: background 0.2s; }
+  .table tbody tr:hover { background: color-mix(in oklab, var(--brand-fg) 3%, transparent); }
+}
+
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5%, 3%); }
+  40% { transform: translate(4%, -6%); }
+  60% { transform: translate(-3%, 7%); }
+  80% { transform: translate(6%, 2%); }
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(2.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .grain::after { display: none; }
+}
