@@ -1,0 +1,27 @@
+name: poura
+
+on:
+  push:
+    paths:
+      - "poura/**"
+      - ".github/workflows/poura.yml"
+  pull_request:
+    paths:
+      - "poura/**"
+      - ".github/workflows/poura.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poura
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: poura/package-lock.json
+      - run: npm ci
+      - run: npm run build
